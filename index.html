@@ -270,6 +270,25 @@
     padding:10px 14px;border-radius:0 8px 8px 0;margin:4px 0 14px;font-size:13px;color:var(--txt);
   }
   .note b{color:var(--amber)}
+  /* real-world example block */
+  .irl{
+    border-left:3px solid var(--cyan);background:rgba(57,186,230,.06);
+    padding:12px 15px;border-radius:0 8px 8px 0;margin:4px 0 14px;font-size:13px;color:var(--txt);line-height:1.6;
+  }
+  .irl .irl-tag{
+    display:inline-flex;align-items:center;gap:6px;color:var(--cyan);font-weight:700;
+    font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px;
+  }
+  .irl b{color:#eef4ff}
+  /* glossary / definitions */
+  dl.gloss{margin:4px 0 6px;display:flex;flex-direction:column;gap:0}
+  dl.gloss div{
+    padding:10px 0;border-bottom:1px solid var(--line);
+  }
+  dl.gloss div:last-child{border-bottom:none}
+  dl.gloss dt{color:var(--green);font-weight:700;font-size:13.5px;margin-bottom:3px}
+  dl.gloss dd{margin:0;color:var(--txt);font-size:13px;line-height:1.55}
+  dl.gloss dd .ab{color:var(--mag)}
   table.ref{width:100%;border-collapse:collapse;margin:4px 0 14px;font-size:13px}
   table.ref th,table.ref td{border:1px solid var(--line);padding:8px 10px;text-align:left}
   table.ref th{background:rgba(255,255,255,.02);color:var(--cyan);font-weight:600}
@@ -700,6 +719,22 @@ const LESSONS = [
       <li>Save with <code>copy running-config startup-config</code> (or just <code>wr</code>).</li>
     </ul>
     <div class="note"><b>Exam tip:</b> always use <code>enable secret</code> (MD5) over <code>enable password</code> (plaintext). If both exist, <em>secret wins</em>.</div>
+
+    <div class="irl">
+      <div class="irl-tag">🌐 Real-world example</div>
+      Think of setting up a brand-new office switch. Out of the box it has no name, no passwords, and anyone with a console cable can change it. The first thing a network technician does is <b>name it</b> (so in a rack of 20 switches you know which is which), <b>lock the doors</b> with <code>enable secret</code> and line passwords (so a random person can't reconfigure it), and <b>give it a management IP</b> so they can SSH in from their desk instead of physically plugging in every time. Skipping these is like deploying a new PC with no password and the default name "PC" — it works, but it's a security and management nightmare.
+    </div>
+
+    <h4>Key terms</h4>
+    <dl class="gloss">
+      <div><dt>CLI <span class="ab">(Command-Line Interface)</span></dt><dd>The text-based way you configure Cisco devices by typing commands, as opposed to a graphical interface.</dd></div>
+      <div><dt>IOS <span class="ab">(Internetwork Operating System)</span></dt><dd>The operating system that runs on most Cisco routers and switches.</dd></div>
+      <div><dt>Running-config</dt><dd>The active configuration currently in use, stored in RAM. It is erased on reboot unless saved.</dd></div>
+      <div><dt>Startup-config</dt><dd>The saved configuration in NVRAM that the device loads when it boots.</dd></div>
+      <div><dt>SVI <span class="ab">(Switch Virtual Interface)</span></dt><dd>A virtual interface (like <code>interface vlan 1</code>) that gives a Layer 2 switch an IP address for management.</dd></div>
+      <div><dt>Default gateway</dt><dd>The IP address a device sends traffic to when the destination is outside its own subnet.</dd></div>
+      <div><dt>Banner (MOTD)</dt><dd>A "message of the day" warning text shown to anyone connecting to the device.</dd></div>
+    </dl>
   `
 },
 {
@@ -742,6 +777,22 @@ const LESSONS = [
       <tr><td><code>show interfaces fa0/1 switchport</code></td><td>access/trunk mode of one port</td></tr>
     </table>
     <div class="note"><b>Watch out:</b> a <em>native VLAN mismatch</em> or <em>allowed-VLAN mismatch</em> on the two ends of a trunk is a classic cause of "VLANs can't communicate" problems.</div>
+
+    <div class="irl">
+      <div class="irl-tag">🌐 Real-world example</div>
+      Imagine a single office floor with one physical switch shared by three departments: <b>Sales</b>, <b>HR</b>, and <b>Guests</b>. Without VLANs, everyone is on the same network — a guest could potentially see HR's payroll traffic, and one broadcast storm slows everyone down. By putting Sales in VLAN 10, HR in VLAN 20, and Guests in VLAN 30, you create three separate "virtual offices" on the <em>same</em> hardware. They're isolated by default, even though their cables plug into the same box. The single trunk cable running up to the building's core switch carries all three VLANs at once — tagged so the other end can tell them apart.
+    </div>
+
+    <h4>Key terms</h4>
+    <dl class="gloss">
+      <div><dt>VLAN <span class="ab">(Virtual Local Area Network)</span></dt><dd>A logical grouping of devices into a separate broadcast domain, independent of their physical location.</dd></div>
+      <div><dt>Broadcast domain</dt><dd>The set of devices that receive a broadcast frame sent by any one of them. Each VLAN is its own broadcast domain.</dd></div>
+      <div><dt>Access port</dt><dd>A switch port that belongs to a single VLAN and connects to an end device like a PC or printer.</dd></div>
+      <div><dt>Trunk port</dt><dd>A switch port that carries traffic for multiple VLANs between switches (or a switch and a router).</dd></div>
+      <div><dt>802.1Q</dt><dd>The IEEE standard that "tags" frames with a 4-byte VLAN ID so trunks can keep VLAN traffic separated.</dd></div>
+      <div><dt>Native VLAN</dt><dd>The one VLAN on a trunk whose traffic is sent <em>untagged</em>. Must match on both ends of the trunk.</dd></div>
+      <div><dt>Tagging</dt><dd>Inserting the VLAN ID into a frame so the receiving switch knows which VLAN it belongs to.</dd></div>
+    </dl>
   `
 },
 {
@@ -780,6 +831,23 @@ const LESSONS = [
 <span class="c-prompt">SW1#</span> <span class="c-cmd">show mac address-table</span>   <span class="c-cmt">! view learned MAC/port mappings</span>
     </div>
     <div class="note"><b>Remember:</b> switches learn from <em>source</em>, forward by <em>destination</em>. This single sentence answers a lot of exam questions.</div>
+
+    <div class="irl">
+      <div class="irl-tag">🌐 Real-world example</div>
+      A switch's MAC address table works like a <b>mailroom logbook</b>. The first time a letter arrives from "Room 204," the clerk writes down "Room 204 = mail slot 7." Now whenever a letter is <em>addressed to</em> Room 204, the clerk drops it straight into slot 7 instead of running it to every room. If a letter is addressed to a room nobody has logged yet, the clerk photocopies it and delivers to every room (that's <b>flooding</b>) — once that room replies, it gets logged too. <b>Store-and-forward vs cut-through</b> is the choice between the clerk reading the whole letter to check for damage before delivering (safer, slower) versus just glancing at the address and sending it on instantly (faster, no error check).
+    </div>
+
+    <h4>Key terms</h4>
+    <dl class="gloss">
+      <div><dt>MAC address <span class="ab">(Media Access Control)</span></dt><dd>A unique 48-bit hardware address burned into every network interface. Used for Layer 2 delivery.</dd></div>
+      <div><dt>MAC address table <span class="ab">(CAM table)</span></dt><dd>The switch's lookup table mapping MAC addresses to the ports they were learned on.</dd></div>
+      <div><dt>Flooding</dt><dd>Sending a frame out every port except the one it came in on — used when the destination MAC is unknown, broadcast, or unknown multicast.</dd></div>
+      <div><dt>Unicast</dt><dd>Traffic destined for one specific device.</dd></div>
+      <div><dt>Collision domain</dt><dd>A network segment where frames can collide. On a switch, each port is its own collision domain.</dd></div>
+      <div><dt>Store-and-forward</dt><dd>Switching method that reads the entire frame and checks it for errors (FCS) before forwarding. Cisco default.</dd></div>
+      <div><dt>Cut-through</dt><dd>Switching method that forwards as soon as it reads the destination MAC — fastest, but no error checking.</dd></div>
+      <div><dt>FCS <span class="ab">(Frame Check Sequence)</span></dt><dd>An error-detection value at the end of a frame that lets a switch verify the frame wasn't corrupted.</dd></div>
+    </dl>
   `
 },
 {
@@ -817,6 +885,21 @@ const LESSONS = [
       <tr><td>L3 switch / SVI</td><td>Hardware speed, scales</td><td>Costs more</td></tr>
     </table>
     <div class="note"><b>Troubleshooting:</b> wrong <code>encapsulation dot1Q</code> VLAN number, missing trunk on the switch side, or a wrong default gateway on hosts are the usual ROAS failures.</div>
+
+    <div class="irl">
+      <div class="irl-tag">🌐 Real-world example</div>
+      Go back to the office with Sales (VLAN 10) and HR (VLAN 20). By design they're isolated — but Sales legitimately needs to reach the HR file server sometimes. Since VLANs are separate networks, that traffic <em>has</em> to pass through a router, exactly like sending a letter between two different buildings goes through the post office. <b>Router-on-a-stick</b> is using one delivery van that shuttles between both buildings on a single road (cheap, but the road can get congested). A <b>Layer 3 switch</b> is like building an internal express corridor directly between the buildings — far faster and built to handle heavy daily traffic, but more expensive to set up. Either way, without that routing path, Sales and HR simply can't reach each other no matter how the cabling is done.
+    </div>
+
+    <h4>Key terms</h4>
+    <dl class="gloss">
+      <div><dt>Inter-VLAN routing</dt><dd>The process of forwarding traffic between different VLANs using a Layer 3 device.</dd></div>
+      <div><dt>Router-on-a-stick <span class="ab">(ROAS)</span></dt><dd>A design using one router interface, trunked to the switch and divided into subinterfaces — one per VLAN.</dd></div>
+      <div><dt>Subinterface</dt><dd>A logical division of one physical interface (e.g. <code>g0/0.10</code>), each acting as a gateway for one VLAN.</dd></div>
+      <div><dt>Encapsulation (dot1Q)</dt><dd>Tagging a subinterface's traffic with its VLAN ID so it matches the right VLAN on the trunk.</dd></div>
+      <div><dt>Layer 3 switch <span class="ab">(multilayer switch)</span></dt><dd>A switch that can also route between VLANs in hardware, combining switching and routing in one device.</dd></div>
+      <div><dt>Default gateway</dt><dd>For inter-VLAN routing, each host's gateway is the router/SVI IP for its VLAN — the exit door out of its subnet.</dd></div>
+    </dl>
   `
 },
 {
@@ -861,6 +944,25 @@ const LESSONS = [
 <span class="c-prompt">SW1#</span> <span class="c-cmd">show spanning-tree</span>   <span class="c-cmt">! root info, port roles &amp; states</span>
     </div>
     <div class="note"><b>Never</b> enable PortFast on a switch-to-switch link — it can create a temporary loop.</div>
+
+    <div class="irl">
+      <div class="irl-tag">🌐 Real-world example</div>
+      Networks are built with <b>backup cables</b> between switches so that if one cable fails, traffic still has a path — good for reliability. But two switches connected by two cables creates a <b>loop</b>: a single broadcast frame circles endlessly, multiplying until it floods the whole network and brings it down (a "broadcast storm"). STP is like a traffic controller at a roundabout with two entrances: it picks one road to keep <em>open</em> and temporarily <b>closes the other</b>, so cars (frames) can't loop forever. The closed road isn't wasted — the moment the open road fails, STP reopens the backup automatically. <b>PortFast</b> is telling the controller "this entrance only leads to a parking lot (a single PC), so skip the safety checks and open it instantly" — which is why you must never use it on a road that connects to another roundabout.
+    </div>
+
+    <h4>Key terms</h4>
+    <dl class="gloss">
+      <div><dt>STP <span class="ab">(Spanning Tree Protocol, 802.1D)</span></dt><dd>A protocol that prevents Layer 2 loops by blocking redundant paths and keeping them as standby.</dd></div>
+      <div><dt>Loop</dt><dd>A path where frames can circle endlessly between switches, causing broadcast storms and instability.</dd></div>
+      <div><dt>Broadcast storm</dt><dd>The flood of looping broadcast frames that can overwhelm and crash a network.</dd></div>
+      <div><dt>BPDU <span class="ab">(Bridge Protocol Data Unit)</span></dt><dd>The messages switches exchange to share STP info and elect the root bridge.</dd></div>
+      <div><dt>Root bridge</dt><dd>The central reference switch of the spanning tree, elected as the one with the lowest Bridge ID.</dd></div>
+      <div><dt>Bridge ID</dt><dd>A value (priority + MAC address) used to elect the root bridge; lowest wins.</dd></div>
+      <div><dt>Root port</dt><dd>The single port on a non-root switch with the best path toward the root bridge.</dd></div>
+      <div><dt>RSTP / Rapid PVST+ <span class="ab">(802.1w)</span></dt><dd>A faster-converging version of STP; Rapid PVST+ is Cisco's per-VLAN implementation.</dd></div>
+      <div><dt>PortFast</dt><dd>A feature letting an edge (host) port skip the listening/learning states and forward immediately.</dd></div>
+      <div><dt>BPDU Guard</dt><dd>A safeguard that disables a PortFast port if it unexpectedly receives a BPDU (a rogue switch).</dd></div>
+    </dl>
   `
 },
 {
@@ -901,6 +1003,21 @@ const LESSONS = [
 <span class="c-prompt">SW1#</span> <span class="c-cmd">show etherchannel summary</span>
     </div>
     <div class="note"><b>Consistency matters:</b> every bundled port must match in speed, duplex, mode (access/trunk), allowed VLANs and native VLAN — otherwise the port won't join the channel.</div>
+
+    <div class="irl">
+      <div class="irl-tag">🌐 Real-world example</div>
+      Two switches connected by a single 1 Gbps cable have a 1 Gbps ceiling — and if that cable fails, the link is dead. Instead of buying expensive faster hardware, you run <b>four</b> 1 Gbps cables between them and bundle them with EtherChannel so they act as one <b>4 Gbps logical link</b>. It's like turning a one-lane road into a four-lane highway using the lanes you already have. Bonus: if one cable gets cut, the other three keep working — traffic just shifts over with no outage. And because STP sees the bundle as a <em>single</em> link, it won't block any of those cables as "redundant," so you actually get to use all four.
+    </div>
+
+    <h4>Key terms</h4>
+    <dl class="gloss">
+      <div><dt>EtherChannel <span class="ab">(link aggregation)</span></dt><dd>Combining up to 8 active physical links into one logical link for more bandwidth and redundancy.</dd></div>
+      <div><dt>Port-channel</dt><dd>The logical interface that represents the bundled physical links; you configure it as if it were one port.</dd></div>
+      <div><dt>LACP <span class="ab">(Link Aggregation Control Protocol, 802.3ad)</span></dt><dd>The open-standard protocol for negotiating an EtherChannel. Modes: active / passive.</dd></div>
+      <div><dt>PAgP <span class="ab">(Port Aggregation Protocol)</span></dt><dd>Cisco's proprietary EtherChannel negotiation protocol. Modes: desirable / auto.</dd></div>
+      <div><dt>Channel-group</dt><dd>The command/grouping that ties physical interfaces into a single port-channel.</dd></div>
+      <div><dt>Redundancy</dt><dd>Having backup links so a single failure doesn't cause an outage.</dd></div>
+    </dl>
   `
 },
 {
@@ -940,6 +1057,23 @@ const LESSONS = [
       <tr><td><code>show running-config | section dhcp</code></td><td>your DHCP config</td></tr>
     </table>
     <div class="note"><b>Order of DORA</b> is a guaranteed exam question: <em>Discover, Offer, Request, Acknowledgment.</em></div>
+
+    <div class="irl">
+      <div class="irl-tag">🌐 Real-world example</div>
+      Every time your phone joins the café Wi-Fi and "just gets internet" without you typing an IP address, that's <b>DHCP</b> at work. Your phone shouts "<b>does anyone here assign addresses?</b>" (Discover), the café router replies "<b>yes, take 192.168.1.45</b>" (Offer), your phone says "<b>I'll take it</b>" (Request), and the router confirms "<b>it's yours for the next 24 hours</b>" (Ack) — that's DORA. The <b>excluded-address</b> range is why the router itself (192.168.1.1) never gets handed out to a customer. And <b>ip helper-address</b> is for bigger setups: in a school where all buildings get addresses from one central server, each building's router forwards these requests across to that server, since DHCP's broadcasts normally can't cross between networks.
+    </div>
+
+    <h4>Key terms</h4>
+    <dl class="gloss">
+      <div><dt>DHCP <span class="ab">(Dynamic Host Configuration Protocol)</span></dt><dd>A protocol that automatically assigns IP addresses and network settings to devices.</dd></div>
+      <div><dt>DORA</dt><dd>The four-step DHCP exchange: Discover, Offer, Request, Acknowledgment.</dd></div>
+      <div><dt>Lease</dt><dd>The temporary period a device is allowed to use an assigned IP address before it must renew.</dd></div>
+      <div><dt>DHCP pool</dt><dd>The range of addresses and settings (gateway, DNS) a DHCP server hands out for a subnet.</dd></div>
+      <div><dt>Excluded address</dt><dd>An address within the pool's range that the server is told <em>not</em> to assign (e.g. the gateway).</dd></div>
+      <div><dt>Default router</dt><dd>The gateway address the DHCP server gives clients so they can reach other networks.</dd></div>
+      <div><dt>DHCP relay <span class="ab">(ip helper-address)</span></dt><dd>A router feature that forwards DHCP broadcasts to a server on a different subnet.</dd></div>
+      <div><dt>Binding</dt><dd>The record on the server mapping a leased IP address to the client that holds it.</dd></div>
+    </dl>
   `
 },
 {
@@ -981,6 +1115,24 @@ const LESSONS = [
       <tr><td>Stateful DHCPv6</td><td>DHCPv6 server</td><td>Yes — like DHCPv4</td></tr>
     </table>
     <div class="note"><b>Memory hook:</b> <em>M = "Managed"</em> address (stateful). <em>O = "Other"</em> info only (DNS, etc.).</div>
+
+    <div class="irl">
+      <div class="irl-tag">🌐 Real-world example</div>
+      IPv6 was designed so devices can often configure themselves with little or no server. With <b>SLAAC</b>, it's like moving into a neighborhood where a street sign already tells you the area code (the <b>/64 prefix</b> from the router's advertisement) and you just pick your own house number — no landlord needed. <b>Stateless DHCPv6</b> is the same self-service address, but you still call a small office to ask "what's the local DNS and domain?" (the "Other" info). <b>Stateful DHCPv6</b> is the old familiar way, like DHCPv4: a landlord (the server) assigns you a specific house number and keeps a record of who lives where. Which one a device uses is decided entirely by two flags the router broadcasts — the <b>M</b> and <b>O</b> flags.
+    </div>
+
+    <h4>Key terms</h4>
+    <dl class="gloss">
+      <div><dt>IPv6</dt><dd>The newer 128-bit Internet addressing scheme that replaces the limited 32-bit IPv4.</dd></div>
+      <div><dt>SLAAC <span class="ab">(Stateless Address Autoconfiguration)</span></dt><dd>A method where a host builds its own IPv6 address from the prefix in a router advertisement, with no server tracking it.</dd></div>
+      <div><dt>RA <span class="ab">(Router Advertisement)</span></dt><dd>An ICMPv6 message routers send announcing the network prefix and how hosts should configure addresses.</dd></div>
+      <div><dt>Prefix</dt><dd>The network portion of an IPv6 address (commonly a /64) that hosts combine with their own interface ID.</dd></div>
+      <div><dt>EUI-64</dt><dd>A method of generating the host portion of an IPv6 address from the interface's MAC address.</dd></div>
+      <div><dt>Stateless DHCPv6</dt><dd>Address comes from SLAAC; the DHCPv6 server only supplies extra info like DNS (RA flags M=0, O=1).</dd></div>
+      <div><dt>Stateful DHCPv6</dt><dd>The DHCPv6 server assigns the full address and tracks it, like DHCPv4 (RA flag M=1).</dd></div>
+      <div><dt>M &amp; O flags</dt><dd>Bits in the RA: M (Managed) controls address assignment; O (Other) controls extra config like DNS.</dd></div>
+      <div><dt>Link-local address</dt><dd>An IPv6 address (starting fe80::) usable only on the local link, auto-generated on every IPv6 interface.</dd></div>
+    </dl>
   `
 }
 ];
