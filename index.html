@@ -289,6 +289,66 @@
   dl.gloss dt{color:var(--green);font-weight:700;font-size:13.5px;margin-bottom:3px}
   dl.gloss dd{margin:0;color:var(--txt);font-size:13px;line-height:1.55}
   dl.gloss dd .ab{color:var(--mag)}
+
+  /* ---- command reference ---- */
+  .cmd-search{
+    display:flex;align-items:center;gap:10px;
+    border:1px solid var(--line2);border-radius:10px;
+    background:#060a11;padding:11px 14px;margin-bottom:14px;transition:.15s;
+  }
+  .cmd-search:focus-within{border-color:var(--green);box-shadow:var(--glow)}
+  .cmd-search input{
+    flex:1;background:none;border:none;outline:none;
+    color:#eaf2ff;font-family:'JetBrains Mono',monospace;font-size:14px;
+    caret-color:var(--green);
+  }
+  .cmd-search input::placeholder{color:#33445c}
+  .cmd-search .si{color:var(--green);font-weight:700;font-size:15px}
+  .cmd-search .clr{
+    background:none;border:none;color:var(--dim);cursor:pointer;font-size:13px;
+    padding:2px 6px;border-radius:4px;font-family:inherit;
+  }
+  .cmd-search .clr:hover{color:var(--red)}
+
+  .cmd-topic{margin-bottom:26px}
+  .cmd-topic:last-child{margin-bottom:0}
+  .cmd-topic-head{display:flex;align-items:baseline;gap:10px;margin-bottom:4px;flex-wrap:wrap}
+  .cmd-topic-head h3{
+    font-family:'Space Grotesk',sans-serif;font-size:18px;
+    color:#eef4ff;letter-spacing:-.005em;
+  }
+  .cmd-topic-head .count{color:var(--dim);font-size:11.5px}
+
+  .cmd-group{margin-top:14px}
+  .cmd-group .gtitle{
+    color:var(--cyan);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;
+    margin-bottom:2px;padding-bottom:6px;border-bottom:1px solid var(--line);
+  }
+  .cmd-row{
+    display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);
+    gap:16px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start;
+  }
+  .cmd-row:last-child{border-bottom:none}
+  .cmd-left{min-width:0}
+  .cmd-mode{color:var(--dim);font-size:11px;margin-bottom:5px;letter-spacing:.04em}
+  .cmd-text{
+    display:inline-block;max-width:100%;
+    background:#060a11;border:1px solid var(--line);border-radius:6px;
+    padding:6px 10px;color:var(--green);font-family:'JetBrains Mono',monospace;
+    font-size:13px;line-height:1.4;word-break:break-word;
+  }
+  .cmd-desc{color:var(--txt);font-size:13px;line-height:1.55;padding-top:2px}
+  .cmd-desc b{color:#eef4ff}
+  .cmd-empty{text-align:center;color:var(--dim);padding:40px 20px;font-size:13.5px}
+  .cmd-empty b{color:var(--txt)}
+  .cmd-tip{
+    color:var(--dim);font-size:11.5px;margin:-4px 2px 16px;
+  }
+  .cmd-tip kbd{
+    background:#0c1626;border:1px solid var(--line2);border-bottom-width:2px;
+    border-radius:4px;padding:1px 5px;font-family:inherit;font-size:11px;color:var(--txt);
+  }
+  mark{background:rgba(255,180,84,.22);color:#fff4d8;border-radius:3px;padding:0 2px}
   table.ref{width:100%;border-collapse:collapse;margin:4px 0 14px;font-size:13px}
   table.ref th,table.ref td{border:1px solid var(--line);padding:8px 10px;text-align:left}
   table.ref th{background:rgba(255,255,255,.02);color:var(--cyan);font-weight:600}
@@ -303,6 +363,8 @@
     .opt{font-size:13.5px}
     .lesson-body{padding:16px 16px 18px}.lesson-head{padding:16px 16px 12px}
     table.ref{font-size:12px}table.ref th,table.ref td{padding:6px 7px}
+    .cmd-row{grid-template-columns:1fr;gap:6px}
+    .cmd-desc{padding-top:0}
   }
 </style>
 </head>
@@ -335,6 +397,11 @@
           <div class="ic">📖</div>
           <h3>Study the Notes</h3>
           <p>Read concise reviewer notes on all 8 topics — concepts, command syntax, and exam tips. Start here.</p>
+        </button>
+        <button class="lbtn" onclick="openCommands()">
+          <div class="ic">📋</div>
+          <h3>Command Reference</h3>
+          <p>Searchable cheat sheet of every IOS command in this course, grouped by topic.</p>
         </button>
         <button class="lbtn" onclick="showQuizModes()">
           <div class="ic">⌨️</div>
@@ -372,6 +439,24 @@
     </div>
     <div class="tocbar" id="tocbar"><!-- injected --></div>
     <div class="lesson" id="lesson"><!-- injected --></div>
+  </section>
+
+  <!-- ===== COMMAND REFERENCE SCREEN ===== -->
+  <section id="commands" class="hidden">
+    <div class="rev-top">
+      <div class="rt-title">📋 Command <span>Reference</span></div>
+      <button class="nav" onclick="backFromCommands()">↩ back to menu</button>
+    </div>
+    <div class="cmd-search">
+      <span class="si">⌕</span>
+      <input id="cmdSearchIn" type="search" autocomplete="off" autocapitalize="off" spellcheck="false"
+             placeholder="search commands or descriptions — try: trunk, helper, portfast, dora…"
+             oninput="setCmdSearch(this.value)">
+      <button class="clr" onclick="clearCmdSearch()" title="clear">✕</button>
+    </div>
+    <div class="cmd-tip">Tip: press <kbd>/</kbd> to jump to the search box · click a topic chip to narrow results</div>
+    <div class="tocbar" id="cmdTocbar"></div>
+    <div class="lesson"><div class="lesson-body" id="cmdList"></div></div>
   </section>
 
   <!-- ===== QUIZ SCREEN ===== -->
@@ -1137,9 +1222,214 @@ const LESSONS = [
 }
 ];
 
+/* ============================================================
+   COMMAND REFERENCE  —  full cheat-sheet, grouped by topic
+   ============================================================ */
+const COMMANDS = [
+  {topic:"Basic Config", id:"basic", groups:[
+    {name:"Entering modes & navigation", items:[
+      {cmd:"enable",                       mode:"Switch>",          desc:"Enter privileged EXEC mode."},
+      {cmd:"configure terminal",           mode:"Switch#",          desc:"Enter global configuration mode."},
+      {cmd:"interface vlan 1",             mode:"(config)#",        desc:"Enter the management SVI on a switch."},
+      {cmd:"line console 0",               mode:"(config)#",        desc:"Configure the console line."},
+      {cmd:"line vty 0 15",                mode:"(config)#",        desc:"Configure the 16 virtual terminal (SSH/Telnet) lines."},
+      {cmd:"exit",                         mode:"any config mode",  desc:"Move one level up in the config hierarchy."},
+      {cmd:"end",                          mode:"any config mode",  desc:"Exit straight back to privileged EXEC."},
+    ]},
+    {name:"Naming & passwords", items:[
+      {cmd:"hostname SW1",                 mode:"(config)#",        desc:"Set the device hostname."},
+      {cmd:"enable secret class",          mode:"(config)#",        desc:"Set the MD5-hashed privileged EXEC password."},
+      {cmd:"service password-encryption",  mode:"(config)#",        desc:"Encrypt all remaining plaintext passwords in the config."},
+      {cmd:"password cisco",               mode:"(config-line)#",   desc:"Set a password on the console or VTY line."},
+      {cmd:"login",                        mode:"(config-line)#",   desc:"Require a password to log in on this line."},
+      {cmd:"banner motd #Authorized only#",mode:"(config)#",        desc:"Set a login warning banner (any character is the delimiter)."},
+    ]},
+    {name:"Management IP", items:[
+      {cmd:"ip address 192.168.1.2 255.255.255.0", mode:"(config-if)#", desc:"Assign the switch SVI IP and subnet mask."},
+      {cmd:"no shutdown",                  mode:"(config-if)#",     desc:"Administratively enable the interface."},
+      {cmd:"ip default-gateway 192.168.1.1", mode:"(config)#",      desc:"Tell the switch where to send off-subnet management traffic."},
+    ]},
+    {name:"Saving & verifying", items:[
+      {cmd:"copy running-config startup-config", mode:"#",          desc:"Save the active config to NVRAM (shortcut: <b>wr</b>)."},
+      {cmd:"show running-config",          mode:"#",                desc:"Display the currently active configuration."},
+      {cmd:"show startup-config",          mode:"#",                desc:"Display the saved boot configuration in NVRAM."},
+      {cmd:"show ip interface brief",      mode:"#",                desc:"Quick summary of all interfaces, IPs, and up/down status."},
+      {cmd:"show version",                 mode:"#",                desc:"IOS version, uptime, model and hardware info."},
+      {cmd:"reload",                       mode:"#",                desc:"Reboot the device."},
+      {cmd:"erase startup-config",         mode:"#",                desc:"Wipe NVRAM (clears the saved configuration)."},
+    ]},
+  ]},
+
+  {topic:"VLANs", id:"vlans", groups:[
+    {name:"Creating VLANs", items:[
+      {cmd:"vlan 10",                      mode:"(config)#",        desc:"Create VLAN 10 and enter VLAN config mode."},
+      {cmd:"name SALES",                   mode:"(config-vlan)#",   desc:"Assign a descriptive name to the VLAN."},
+      {cmd:"no vlan 10",                   mode:"(config)#",        desc:"Delete VLAN 10."},
+    ]},
+    {name:"Access ports", items:[
+      {cmd:"switchport mode access",       mode:"(config-if)#",     desc:"Force the port into static access mode."},
+      {cmd:"switchport access vlan 10",    mode:"(config-if)#",     desc:"Assign this access port to VLAN 10."},
+    ]},
+    {name:"Trunk ports", items:[
+      {cmd:"switchport mode trunk",        mode:"(config-if)#",     desc:"Force the port into permanent trunking mode."},
+      {cmd:"switchport trunk native vlan 99", mode:"(config-if)#",  desc:"Set the untagged (native) VLAN on the trunk."},
+      {cmd:"switchport trunk allowed vlan 10,20,99", mode:"(config-if)#", desc:"Restrict which VLANs may use this trunk."},
+      {cmd:"switchport trunk allowed vlan add 30", mode:"(config-if)#", desc:"Add a VLAN to the existing allowed list (without replacing it)."},
+      {cmd:"switchport nonegotiate",       mode:"(config-if)#",     desc:"Disable DTP negotiation on the trunk."},
+    ]},
+    {name:"Verification", items:[
+      {cmd:"show vlan brief",              mode:"#",                desc:"List VLANs with names and assigned access ports."},
+      {cmd:"show vlan id 10",              mode:"#",                desc:"Show details for one specific VLAN."},
+      {cmd:"show interfaces trunk",        mode:"#",                desc:"Show all trunk ports with their native and allowed VLANs."},
+      {cmd:"show interfaces fa0/1 switchport", mode:"#",            desc:"Show the access/trunk config of one specific port."},
+    ]},
+  ]},
+
+  {topic:"Switching", id:"switching", groups:[
+    {name:"Interface basics", items:[
+      {cmd:"interface fa0/1",              mode:"(config)#",        desc:"Enter configuration for one interface."},
+      {cmd:"interface range fa0/1 - 24",   mode:"(config)#",        desc:"Configure many interfaces at once."},
+      {cmd:"description Link to PC",       mode:"(config-if)#",     desc:"Add a text description on the interface."},
+      {cmd:"speed 100",                    mode:"(config-if)#",     desc:"Force speed (10 / 100 / 1000 / auto)."},
+      {cmd:"duplex full",                  mode:"(config-if)#",     desc:"Force duplex (full / half / auto)."},
+      {cmd:"shutdown",                     mode:"(config-if)#",     desc:"Administratively disable the interface."},
+    ]},
+    {name:"MAC address table", items:[
+      {cmd:"show mac address-table",       mode:"#",                desc:"Display learned MAC-to-port mappings."},
+      {cmd:"show mac address-table dynamic", mode:"#",              desc:"Show only dynamically learned MAC entries."},
+      {cmd:"clear mac address-table dynamic", mode:"#",             desc:"Flush all dynamically learned MAC entries."},
+    ]},
+    {name:"Port security", items:[
+      {cmd:"switchport port-security",     mode:"(config-if)#",     desc:"Enable port security on the interface (must be in access mode)."},
+      {cmd:"switchport port-security maximum 2", mode:"(config-if)#", desc:"Limit the number of MACs allowed on this port."},
+      {cmd:"switchport port-security mac-address sticky", mode:"(config-if)#", desc:"Dynamically learn MACs and write them into running-config."},
+      {cmd:"switchport port-security violation shutdown", mode:"(config-if)#", desc:"On violation: shutdown (default), restrict, or protect."},
+      {cmd:"show port-security interface fa0/1", mode:"#",          desc:"Display port-security state for one interface."},
+    ]},
+  ]},
+
+  {topic:"Inter-VLAN", id:"ivr", groups:[
+    {name:"Router-on-a-Stick", items:[
+      {cmd:"interface g0/0.10",            mode:"(config)#",        desc:"Create or enter a subinterface (one per VLAN)."},
+      {cmd:"encapsulation dot1Q 10",       mode:"(config-subif)#",  desc:"Tag traffic on the subinterface with VLAN 10."},
+      {cmd:"encapsulation dot1Q 99 native",mode:"(config-subif)#",  desc:"Mark this subinterface as the native VLAN (untagged)."},
+      {cmd:"ip address 192.168.10.1 255.255.255.0", mode:"(config-subif)#", desc:"Assign the gateway IP for that VLAN's subnet."},
+    ]},
+    {name:"Layer 3 switch", items:[
+      {cmd:"ip routing",                   mode:"(config)#",        desc:"Enable IPv4 routing on a multilayer switch."},
+      {cmd:"interface vlan 10",            mode:"(config)#",        desc:"Create/enter the SVI that acts as VLAN 10's gateway."},
+      {cmd:"no switchport",                mode:"(config-if)#",     desc:"Convert a Layer-2 port into a routed Layer-3 port."},
+      {cmd:"ip address 192.168.10.1 255.255.255.0", mode:"(config-if)#", desc:"Assign IP to an SVI or routed port."},
+    ]},
+    {name:"Verification", items:[
+      {cmd:"show ip route",                mode:"#",                desc:"Display the IPv4 routing table."},
+      {cmd:"show ip interface brief",      mode:"#",                desc:"Confirm interfaces, IPs, and up/down state."},
+      {cmd:"show interfaces trunk",        mode:"#",                desc:"Confirm the switch end is trunked toward the router."},
+    ]},
+  ]},
+
+  {topic:"STP", id:"stp", groups:[
+    {name:"Mode & root election", items:[
+      {cmd:"spanning-tree mode rapid-pvst",mode:"(config)#",        desc:"Use Rapid PVST+ (faster convergence). Other modes: pvst, mst."},
+      {cmd:"spanning-tree vlan 1 priority 4096", mode:"(config)#",  desc:"Set STP priority (multiples of 4096) to influence root election."},
+      {cmd:"spanning-tree vlan 1 root primary",   mode:"(config)#", desc:"Macro: force this switch to become the root for VLAN 1."},
+      {cmd:"spanning-tree vlan 1 root secondary", mode:"(config)#", desc:"Macro: make this switch the backup root."},
+    ]},
+    {name:"Edge port features", items:[
+      {cmd:"spanning-tree portfast",       mode:"(config-if)#",     desc:"Skip listening/learning on an edge port — use only on host ports."},
+      {cmd:"spanning-tree portfast default", mode:"(config)#",      desc:"Enable PortFast on all access ports globally."},
+      {cmd:"spanning-tree bpduguard enable", mode:"(config-if)#",   desc:"Shut the port if a BPDU is received (protects PortFast ports)."},
+      {cmd:"spanning-tree bpduguard default",mode:"(config)#",      desc:"Globally enable BPDU Guard on all PortFast ports."},
+    ]},
+    {name:"Verification", items:[
+      {cmd:"show spanning-tree",           mode:"#",                desc:"Display STP info for all VLANs."},
+      {cmd:"show spanning-tree vlan 1",    mode:"#",                desc:"Display STP info for one VLAN (root, port roles, states)."},
+      {cmd:"show spanning-tree summary",   mode:"#",                desc:"Mode, root, and per-VLAN port-count summary."},
+    ]},
+  ]},
+
+  {topic:"EtherChannel", id:"ec", groups:[
+    {name:"Forming the channel", items:[
+      {cmd:"interface range g0/1 - 2",     mode:"(config)#",        desc:"Select the physical interfaces to bundle."},
+      {cmd:"channel-group 1 mode active",  mode:"(config-if-range)#", desc:"LACP active — initiates negotiation."},
+      {cmd:"channel-group 1 mode passive", mode:"(config-if-range)#", desc:"LACP passive — only responds to negotiation."},
+      {cmd:"channel-group 1 mode desirable", mode:"(config-if-range)#", desc:"PAgP desirable — initiates negotiation (Cisco proprietary)."},
+      {cmd:"channel-group 1 mode auto",    mode:"(config-if-range)#", desc:"PAgP auto — only responds (Cisco proprietary)."},
+      {cmd:"channel-group 1 mode on",      mode:"(config-if-range)#", desc:"Force a static channel — no negotiation. Must match both ends."},
+    ]},
+    {name:"Configuring the bundle", items:[
+      {cmd:"interface port-channel 1",     mode:"(config)#",        desc:"Enter the logical bundled interface."},
+      {cmd:"switchport mode trunk",        mode:"(config-if)#",     desc:"Apply settings to the bundle, not the individual links."},
+    ]},
+    {name:"Verification", items:[
+      {cmd:"show etherchannel summary",    mode:"#",                desc:"One-line status per port-channel and its member ports."},
+      {cmd:"show etherchannel port-channel", mode:"#",              desc:"Detailed info about each port-channel."},
+      {cmd:"show interfaces port-channel 1", mode:"#",              desc:"Stats and status of the logical bundle."},
+      {cmd:"show etherchannel load-balance", mode:"#",              desc:"Show the current load-balancing hash method."},
+    ]},
+  ]},
+
+  {topic:"DHCPv4", id:"dhcp4", groups:[
+    {name:"DHCP server config", items:[
+      {cmd:"ip dhcp excluded-address 192.168.10.1 192.168.10.9", mode:"(config)#", desc:"Reserve addresses (gateway, servers) that won't be leased out."},
+      {cmd:"ip dhcp pool LAN10",           mode:"(config)#",        desc:"Create a DHCP pool and enter pool config mode."},
+      {cmd:"network 192.168.10.0 255.255.255.0", mode:"(dhcp-config)#", desc:"Define the subnet to lease addresses from."},
+      {cmd:"default-router 192.168.10.1",  mode:"(dhcp-config)#",   desc:"Set the gateway clients should use."},
+      {cmd:"dns-server 8.8.8.8",           mode:"(dhcp-config)#",   desc:"Tell clients which DNS server to use."},
+      {cmd:"domain-name example.com",      mode:"(dhcp-config)#",   desc:"Set the DNS domain name handed to clients."},
+      {cmd:"lease 7",                      mode:"(dhcp-config)#",   desc:"Lease duration in days (default 1 day)."},
+    ]},
+    {name:"DHCP relay & client", items:[
+      {cmd:"ip helper-address 192.168.50.10", mode:"(config-if)#",  desc:"Forward DHCP broadcasts to a remote server on another subnet."},
+      {cmd:"ip address dhcp",              mode:"(config-if)#",     desc:"Configure this interface as a DHCP client."},
+      {cmd:"service dhcp",                 mode:"(config)#",        desc:"Globally enable the DHCP service (enabled by default)."},
+      {cmd:"no service dhcp",              mode:"(config)#",        desc:"Globally disable the DHCP service on the router."},
+    ]},
+    {name:"Verification", items:[
+      {cmd:"show ip dhcp binding",         mode:"#",                desc:"List currently leased addresses and their clients."},
+      {cmd:"show ip dhcp pool",            mode:"#",                desc:"Pool name, addresses used, available, conflicts."},
+      {cmd:"show ip dhcp server statistics", mode:"#",              desc:"Server message counters (DORA counts, etc.)."},
+      {cmd:"clear ip dhcp binding *",      mode:"#",                desc:"Release all current leases."},
+    ]},
+  ]},
+
+  {topic:"SLAAC/DHCPv6", id:"ipv6", groups:[
+    {name:"Router prerequisite", items:[
+      {cmd:"ipv6 unicast-routing",         mode:"(config)#",        desc:"Enable IPv6 routing and the sending of Router Advertisements."},
+    ]},
+    {name:"Interface addressing", items:[
+      {cmd:"ipv6 address 2001:db8:a::1/64",mode:"(config-if)#",     desc:"Statically assign a full IPv6 address and prefix."},
+      {cmd:"ipv6 address 2001:db8:a::/64 eui-64", mode:"(config-if)#", desc:"Set prefix; the router builds the interface ID using EUI-64."},
+      {cmd:"ipv6 address autoconfig",      mode:"(config-if)#",     desc:"Use SLAAC to learn the address from received RAs."},
+      {cmd:"ipv6 address dhcp",            mode:"(config-if)#",     desc:"Use stateful DHCPv6 to obtain an address."},
+      {cmd:"ipv6 enable",                  mode:"(config-if)#",     desc:"Turn on IPv6 with only a link-local address (no global)."},
+    ]},
+    {name:"RA flags (control how hosts get addresses)", items:[
+      {cmd:"ipv6 nd other-config-flag",    mode:"(config-if)#",     desc:"Set <b>O=1</b> — stateless DHCPv6 (extra info, address still via SLAAC)."},
+      {cmd:"ipv6 nd managed-config-flag",  mode:"(config-if)#",     desc:"Set <b>M=1</b> — stateful DHCPv6 (server assigns the address)."},
+      {cmd:"ipv6 nd ra suppress",          mode:"(config-if)#",     desc:"Stop sending Router Advertisements on this interface."},
+    ]},
+    {name:"DHCPv6 server", items:[
+      {cmd:"ipv6 dhcp pool POOL6",         mode:"(config)#",        desc:"Create a DHCPv6 pool and enter its config mode."},
+      {cmd:"address prefix 2001:db8:a::/64", mode:"(config-dhcpv6)#", desc:"Define the address range to assign (stateful)."},
+      {cmd:"dns-server 2001:db8::8",       mode:"(config-dhcpv6)#", desc:"IPv6 DNS server to give to clients."},
+      {cmd:"domain-name example.com",      mode:"(config-dhcpv6)#", desc:"DNS domain name for clients."},
+      {cmd:"ipv6 dhcp server POOL6",       mode:"(config-if)#",     desc:"Bind the DHCPv6 pool to this interface."},
+    ]},
+    {name:"Verification", items:[
+      {cmd:"show ipv6 interface",          mode:"#",                desc:"Detailed IPv6 status per interface."},
+      {cmd:"show ipv6 interface brief",    mode:"#",                desc:"Quick summary of IPv6 addresses on each interface."},
+      {cmd:"show ipv6 dhcp pool",          mode:"#",                desc:"Show DHCPv6 pool configuration."},
+      {cmd:"show ipv6 dhcp binding",       mode:"#",                desc:"List active DHCPv6 bindings."},
+      {cmd:"show ipv6 route",              mode:"#",                desc:"Display the IPv6 routing table."},
+    ]},
+  ]},
+];
+
 /* ============================================================ */
 let pool=[], idx=0, score=0, answered=false, mode="all";
 let curLesson=0;
+let cmdSearch="", cmdTopic="all";
 const topicStats={};
 
 /* ---- view switching ---- */
@@ -1184,6 +1474,99 @@ function renderLesson(){
       <div class="lesson-nav">${prev}${next}</div>
     </div>`;
 }
+
+/* ---- command reference ---- */
+function openCommands(){
+  document.getElementById("start").classList.add("hidden");
+  document.getElementById("quiz").classList.add("hidden");
+  document.getElementById("result").classList.add("hidden");
+  document.getElementById("reviewer").classList.add("hidden");
+  document.getElementById("commands").classList.remove("hidden");
+  renderCmdTOC();
+  renderCommands();
+  window.scrollTo({top:0,behavior:"smooth"});
+  setTimeout(()=>document.getElementById("cmdSearchIn")?.focus(),120);
+}
+function backFromCommands(){
+  document.getElementById("commands").classList.add("hidden");
+  document.getElementById("start").classList.remove("hidden");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function renderCmdTOC(){
+  const chips=[{topic:"All", id:"all"}, ...COMMANDS.map(c=>({topic:c.topic, id:c.id}))];
+  document.getElementById("cmdTocbar").innerHTML = chips.map(c=>
+    `<button class="toc ${c.id===cmdTopic?'active':''}" onclick="setCmdTopic('${c.id}')">${c.topic}</button>`
+  ).join("");
+}
+function setCmdTopic(id){ cmdTopic=id; renderCmdTOC(); renderCommands(); }
+function setCmdSearch(v){ cmdSearch=(v||"").toLowerCase().trim(); renderCommands(); }
+function clearCmdSearch(){
+  const el=document.getElementById("cmdSearchIn");
+  if(el){ el.value=""; el.focus(); }
+  cmdSearch=""; renderCommands();
+}
+function escHTML(s){
+  return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+}
+function hi(text, q){
+  // highlight search matches in plain text (text is already HTML-safe)
+  if(!q) return text;
+  const re = new RegExp("("+q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","ig");
+  return text.replace(re,"<mark>$1</mark>");
+}
+function renderCommands(){
+  const topics = cmdTopic==="all" ? COMMANDS : COMMANDS.filter(c=>c.id===cmdTopic);
+  const q = cmdSearch;
+  let html=""; let totalShown=0;
+
+  for(const t of topics){
+    let topicHTML=""; let topicCount=0;
+    for(const g of t.groups){
+      const matches = g.items.filter(it=>{
+        if(!q) return true;
+        return (it.cmd+" "+it.desc+" "+it.mode).toLowerCase().includes(q);
+      });
+      if(!matches.length) continue;
+      topicCount += matches.length;
+      topicHTML += `<div class="cmd-group">
+        <div class="gtitle">${g.name}</div>
+        ${matches.map(it=>`
+          <div class="cmd-row">
+            <div class="cmd-left">
+              <div class="cmd-mode">${hi(escHTML(it.mode),q)}</div>
+              <code class="cmd-text">${hi(escHTML(it.cmd),q)}</code>
+            </div>
+            <div class="cmd-desc">${hi(it.desc,q)}</div>
+          </div>
+        `).join("")}
+      </div>`;
+    }
+    if(topicCount>0){
+      totalShown+=topicCount;
+      html += `<div class="cmd-topic">
+        <div class="cmd-topic-head">
+          <h3>${t.topic}</h3>
+          <span class="count">${topicCount} command${topicCount===1?"":"s"}</span>
+        </div>
+        ${topicHTML}
+      </div>`;
+    }
+  }
+  if(totalShown===0){
+    html = `<div class="cmd-empty">No commands match "<b>${escHTML(q)}</b>". Try a shorter or different search term.</div>`;
+  }
+  document.getElementById("cmdList").innerHTML = html;
+}
+
+/* keyboard: "/" focuses the command search when on the commands screen */
+document.addEventListener("keydown",e=>{
+  if(e.key!=="/") return;
+  if(document.getElementById("commands").classList.contains("hidden")) return;
+  const tag=(e.target.tagName||"").toLowerCase();
+  if(tag==="input"||tag==="textarea") return;
+  e.preventDefault();
+  document.getElementById("cmdSearchIn")?.focus();
+});
 
 function norm(s){
   return s.toLowerCase()
